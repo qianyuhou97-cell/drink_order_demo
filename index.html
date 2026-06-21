@@ -1,0 +1,60 @@
+<?php
+
+require_once 'db.php';
+$stmt = $pdo->query("SELECT * FROM drinks WHERE is_available = 1");
+$drinks = $stmt->fetchAll();
+?>
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>新增飲料訂單</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="nav"><a href="index.php">返回首頁</a></div>
+    <h1>新增飲料訂單</h1>
+    
+    <?php if (isset($_GET['error'])): ?>
+        <p style="color: red; font-weight: bold;">【錯誤】<?= htmlspecialchars($_GET['error']) ?></p>
+    <?php endif; ?>
+
+    <form action="save_order.php" method="POST">
+        <p>
+            <label>顧客姓名：</label>
+            <input type="text" name="customer_name">
+        </p>
+        <p>
+            <label>選擇飲料：</label>
+            <select name="drink_id">
+                <option value="">-- 請選擇 --</option>
+                <?php foreach ($drinks as $drink): ?>
+                    <option value="<?= $drink['id'] ?>"><?= htmlspecialchars($drink['name']) ?> ($<?= $drink['price'] ?>)</option>
+                <?php endforeach; ?>
+            </select>
+        </p>
+        <p>
+            <label>選擇甜度：</label>
+            <select name="sugar_level">
+                <option value="正常糖">正常糖</option>
+                <option value="半糖(5分)">半糖(5分)</option>
+                <option value="微糖(3分)">微糖(3分)</option>
+                <option value="無糖">無糖</option>
+            </select>
+        </p>
+        <p>
+            <label>選擇冰塊：</label>
+            <select name="ice_level">
+                <option value="正常冰">正常冰</option>
+                <option value="少冰">少冰</option>
+                <option value="去冰">去冰</option>
+            </select>
+        </p>
+        <p>
+            <label>數量：</label>
+            <input type="number" name="quantity" placeholder="請輸入正整數">
+        </p>
+        <button type="submit">送出訂單</button>
+    </form>
+</body>
+</html>
